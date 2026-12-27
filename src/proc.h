@@ -17,6 +17,8 @@ static int all_zero(const uint8_t *p, uint32_t n) {
  * changes it all the time: whoever walks through it from outside can take a wrong turn. So "it isn't
  * there" only counts when it is said every time. */
 #define MAP_TRIES 5
+#include "xomguard.h"
+
 static int proc_mapped(uint32_t pid, uint64_t addr, uint32_t len) {
     uint64_t page;
     int i;
@@ -32,6 +34,8 @@ static int proc_mapped(uint32_t pid, uint64_t addr, uint32_t len) {
 /* On firmware 14.x reading memory that isn't mapped succeeds and gives zeros, so zeros only count when
  * the memory map has the place. */
 static int proc_read(uint32_t pid, uint64_t addr, uint8_t *out, uint32_t len) {
+    if (xom_hit(addr, len))
+        return -1;
     if (mdbg_copyout((pid_t)pid, (intptr_t)addr, out, len))
         return -1;
     return all_zero(out, len) && !proc_mapped(pid, addr, len) ? -1 : 0;

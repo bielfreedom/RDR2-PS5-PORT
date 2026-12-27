@@ -27,6 +27,7 @@
 #include <ps5/kernel.h>
 
 #include "ptwalk.h"
+#include "xomguard.h"
 
 #define PTW_PMAP_OFF_KNOWN    0x300ULL      /* pm_pml4/pm_cr3 pair in vmspace */
 #define PTW_VMSPACE_SCAN_END  0x400ULL
@@ -218,8 +219,9 @@ int ptwalk_next(uint32_t pid, uint64_t from, uint64_t *start, uint64_t *len, int
         const uint64_t odd = size == 0x1000 ? 0x98 : 0x1018;
         const int kind = (e & 2 ? PTWALK_WRITABLE : 0) | (e & odd ? 0 : PTWALK_CACHED);
         const uint64_t next = (va & ~(size - 1)) + size;
-        if (found && (!ok || kind != *flags || found >= 0x200000)) break;
-        if (ok) {
+        const int xom = xom_hit(va, next - va); /* a break in the memory, like a gap */
+        if (found && (!ok || xom || kind != *flags || found >= 0x200000)) break;
+        if (ok && !xom) {
             if (!found) *start = va < from ? from : va, *flags = kind;
             found += next - (va < from ? from : va);
         }
@@ -230,7 +232,7 @@ int ptwalk_next(uint32_t pid, uint64_t from, uint64_t *start, uint64_t *len, int
 }
 
 int ptwalk_write(uint32_t pid, uint64_t va, const void *src, uint64_t len) {
-    if ((int32_t)pid <= 0 || !src || len == 0 || va + len < va)
+    if ((int32_t)pid <= 0 || !src || xom_hit(va, len))
         return PTWALK_RESOLVE_FAILED;
     const uint64_t cr3 = ptw_cr3(pid);
     if (!cr3) return PTWALK_RESOLVE_FAILED;

@@ -319,6 +319,8 @@ struct fg_info {
 
 static int proc_write(uint32_t pid, uint64_t addr, const uint8_t *data,
                       uint32_t len) {
+    if (xom_hit(addr, len))
+        return -1;
 #ifndef HOST_TEST
     /* firmware >= 8.40 refuses the mdbg write for game code, so the DMAP path
      * is tried first there (the same gate ps5debug-NG applies) */
@@ -1388,7 +1390,7 @@ static int proc_next(uint32_t pid, uint64_t from, uint64_t *start, uint64_t *len
     return ptwalk_next(pid, from, start, len, flags);
 }
 static int proc_peek(uint32_t pid, uint64_t addr, uint8_t *out, uint32_t len) {
-    return mdbg_copyout((pid_t)pid, (intptr_t)addr, out, len) ? -1 : 0;
+    return xom_hit(addr, len) || mdbg_copyout((pid_t)pid, (intptr_t)addr, out, len) ? -1 : 0;
 }
 #include "pads.h"
 #include "stats.h"

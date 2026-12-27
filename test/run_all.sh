@@ -70,6 +70,7 @@ start stats c_test stats
 start pads c_test pads
 start pictures c_test pictures
 start ptwalk c_test ptwalk
+start xomguard c_test xomguard
 start order order_test
 start room c_test room
 start roomcode room_test
