@@ -35,9 +35,9 @@ class Launcher {
   // Other pictures from now on: these come up over the ones that are there.
   void dress(const Pictures& pictures) { before_ = now_, now_ = &pictures, dressed_ = 0, still_ = false; }
 
-  // What the payload said. Until then the pages wait; `failed`: it never answered.
+  // What the payload said. Until then the pages wait; `failed`: it never answered, though the loader may have `taken` it.
   void show(const Report& r);
-  void failed();
+  void failed(bool taken);
   // Draws a frame over the whole display.
   void draw(uint32_t pressed, float dt);
   // PLAY, faded out: time to send the payload and close.
@@ -85,7 +85,7 @@ class Launcher {
   Report report_;
   Ini ini_;
   std::vector<std::string> lines_;  // the log's
-  bool told_ = false, failed_ = false, changed_ = false, again_ = false;
+  bool told_ = false, failed_ = false, taken_ = false, changed_ = false, again_ = false;
   int page_ = kHome, row_ = 0, scroll_ = 0;
 
   // eased toward what they should be

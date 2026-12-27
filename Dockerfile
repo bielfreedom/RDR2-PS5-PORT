@@ -7,10 +7,11 @@ RUN apt-get update \
         clang-18 lld-18 llvm-18 llvm-18-dev make python3 wget curl unzip ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 
-# Pinned SDK release (the README uses "latest"; pinning keeps builds reproducible).
-ARG SDK_VERSION=v0.43
+# The SDK as of its commit dfcd88c5, the first that knows firmware 14.42. No release of it has that yet
+# (v0.50 stops at 14.22), so this is the copy the ps5-opengl project builds with.
 RUN wget -q -O /tmp/sdk.zip \
-        https://github.com/ps5-payload-dev/sdk/releases/download/${SDK_VERSION}/ps5-payload-sdk.zip \
+        https://github.com/leolobato/ps5-opengl/releases/download/build-inputs/ps5-payload-sdk-master-dfcd88c5.zip \
+ && echo "523c315edfd47edbd8d96c50f144cb056406182a14b0efd588a301384a958f77  /tmp/sdk.zip" | sha256sum -c \
  && unzip -q -d /opt /tmp/sdk.zip \
  && rm /tmp/sdk.zip
 

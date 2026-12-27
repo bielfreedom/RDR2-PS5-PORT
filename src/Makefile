@@ -13,8 +13,8 @@ else
     include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
 endif
 
-# Firmware 14.23 needs an SDK that knows it (v0.50 does not): with an older one
-# the payload ends before main, without a word in the log.
+# A payload ends before main, without a word, on a firmware its SDK doesn't know. v0.50
+# stops at 14.22; the Dockerfile has one that knows 14.42. check_payload.py looks at the result.
 ELF := rdr2-ps5-port.elf
 
 CFLAGS := -Wall -Wextra -Werror -Os -I. -Wl,--strip-debug
@@ -42,6 +42,7 @@ sqlite3.o: $(SQLITE)/sqlite3.c Makefile
 
 rdr2: core_image.h room_image.h sqlite3.o
 	$(CC) $(CFLAGS) -I$(SQLITE) -o "$(ELF)" rdr2-60fps.c ptwalk.c sqlite3.o -lSceSystemService -lSceUserService
+	python3 ../tools/check_payload.py "$(ELF)" || { rm -f "$(ELF)"; exit 1; }
 
 send: rdr2
 	$(PS5_DEPLOY) -h $(PS5_HOST) -p $(PS5_PORT) "$(ELF)"

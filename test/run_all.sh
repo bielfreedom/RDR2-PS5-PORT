@@ -52,6 +52,11 @@ room_test() {
     python3 tools/embed_core.py --room "$L/clang" "$D" "$T/image/room_image.h" && cmp "$T/image/room_image.h" src/room_image.h &&
         echo "1/1 checks passed"
 }
+# the payload's start code, out of the finished file, on every 14.xx firmware
+firmware_test() {
+    clang -arch x86_64 -std=gnu11 -Wall -Wextra -Werror -O1 -g test/core/test_start.c -o "$T/firmware" &&
+        "$T/firmware" src/rdr2-ps5-port.elf
+}
 start() { n=$1; shift; { "$@" >"$T/$n.log" 2>&1; echo $? >"$T/$n.exit"; } & }
 for k in 0 1 2; do
     start "patcher$k" python3 test/part.py test/run_tests.py $k 3
@@ -62,6 +67,8 @@ done
 start handoff python3 test/test_handoff.py
 start american env RDR2_TITLE=CUSA03041 python3 test/test_handoff.py
 start eboot python3 test/test_eboot.py
+start payload python3 test/test_payload.py
+start firmware firmware_test
 start feel c_test feel
 start haptic c_test haptic
 start words c_test words

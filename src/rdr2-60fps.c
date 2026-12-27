@@ -66,7 +66,7 @@
 #include <ps5/klog.h>
 #include <ps5/mdbg.h>
 
-#define TOOL_VERSION "1.1.0"
+#define TOOL_VERSION "1.1.1"
 
 /* process name shown by payload managers (PLDMGR lists processes whose name
  * ends in .elf; the kernel keeps at most 19 characters) */

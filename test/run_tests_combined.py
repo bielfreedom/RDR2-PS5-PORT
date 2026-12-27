@@ -297,10 +297,10 @@ def main():
 
     scenario("a preset never lowers what the game has picked itself")
     for preset, higher in (("quality", {"shadowGrassShadows": 1, "shadowLongShadows": 1, "terrainShadowQuality": 2,
-                                        "volumetricsLightingQuality": 2, "ssao": 2, "ambientLightingQuality": 2,
+                                        "volumetricsLightingQuality": 2, "ssao": 2,
                                         "farShadowQuality": 2, "anisotropicFiltering": 16, "grassLod": 1.75}),
                            ("ultra", {n: 3 for n in ROWS if n in """tessellation shadowQuality farShadowQuality
-                                       reflectionQuality mirrorQuality ssao particleQuality ambientLightingQuality
+                                       reflectionQuality mirrorQuality ssao particleQuality
                                        particleLightingQuality waterRefractionQuality waterReflectionQuality
                                        waterLightingQuality shadowGrassShadows scatteringVolumeQuality
                                        volumetricsRaymarchQuality volumetricsLightingQuality terrainShadowQuality
@@ -319,6 +319,12 @@ def main():
     as_on_a_pro(con)
     rc, toasts, log = run(exe, tmp, con, settings="fps=30\ngraphics=quality\nlightingQuality=1\ngrassLod=0.5\n")
     check("the player's own can be lower", node(con, "lightingQuality") == 1 and node(con, "grassLod") == 0.5)
+    for preset in ("quality", "ultra"):  # above 1: see gfx_settings.h
+        con = Console(tmp, [NO_GAME, RDR2])
+        as_on_a_pro(con)
+        rc, toasts, log = run(exe, tmp, con, settings=f"fps=60\ngraphics={preset}\nambientLightingQuality=2\n")
+        check(f"{preset}: ambientLightingQuality stays where the game has it", node(con, "ambientLightingQuality") == 1 and
+              "ignoring ambientLightingQuality (0 to 1)" in log, node(con, "ambientLightingQuality"))
 
     scenario("graphics without fake 4K")
     con = Console(tmp, [NO_GAME, RDR2])

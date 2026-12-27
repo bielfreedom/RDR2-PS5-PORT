@@ -49,7 +49,7 @@ inline bool send_payload(const std::vector<unsigned char>& elf, unsigned short l
 
 class Asking {
  public:
-  enum State { kIdle, kWaiting, kDone, kFailed };
+  enum State { kIdle, kWaiting, kDone, kNoLoader, kNoAnswer };  // kNoAnswer: the loader took it, and that was all
   ~Asking() { end(kIdle); }
 
   State ask(std::vector<unsigned char> elf, unsigned short loader = kLoaderPort) {
@@ -60,21 +60,21 @@ class Asking {
     const bool ok = in_ >= 0 && bind(in_, reinterpret_cast<sockaddr*>(&at), size) == 0 && listen(in_, 1) == 0 &&
                     getsockname(in_, reinterpret_cast<sockaddr*>(&at), &size) == 0 &&
                     fill(elf, ntohs(at.sin_port), false, "", "") && send_payload(elf, loader);
-    return ok ? state_ = kWaiting : end(kFailed);
+    return ok ? state_ = kWaiting : end(kNoLoader);
   }
 
   // Once a frame; `now` in seconds. kDone: `report` is filled in.
   State step(double now, Report& report) {
     if (state_ != kWaiting) return state_;
     if (since_ < 0) since_ = now;
-    if (now - since_ > 12) return end(kFailed);
+    if (now - since_ > 12) return end(kNoAnswer);
     if (from_ < 0 && ready(in_)) from_ = accept(in_, nullptr, nullptr);
     while (from_ >= 0 && ready(from_)) {
       char buf[16384];
       const ssize_t n = recv(from_, buf, sizeof(buf), 0);
-      if (n <= 0) return end(n == 0 && read_report(got_, report) ? kDone : kFailed);
+      if (n <= 0) return end(n == 0 && read_report(got_, report) ? kDone : kNoAnswer);
       got_.append(buf, size_t(n));
-      if (got_.size() > 8u << 20) return end(kFailed);
+      if (got_.size() > 8u << 20) return end(kNoAnswer);
     }
     return state_;
   }

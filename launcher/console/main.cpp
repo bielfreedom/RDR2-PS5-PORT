@@ -239,7 +239,7 @@ int main() {
 
   static port::Asking asking;
   bool told = false;
-  if (asking.ask(payload) == port::Asking::kFailed) ui.failed(), told = true;
+  if (asking.ask(payload) == port::Asking::kNoLoader) ui.failed(false), told = true;
   for (double last = seconds();;) {
     const double now = seconds();
     port::Report report;
@@ -249,12 +249,12 @@ int main() {
         ui.show(report);
         if (!dressed && (dressed = official.read(read_file(kArtwork)))) ui.dress(official);
       }
-      if (state == port::Asking::kFailed) ui.failed();
+      if (state == port::Asking::kNoAnswer) ui.failed(true);
       told = state != port::Asking::kWaiting;
     }
     if (ui.again()) {
-      told = asking.ask(payload) == port::Asking::kFailed;
-      if (told) ui.failed();
+      told = asking.ask(payload) == port::Asking::kNoLoader;
+      if (told) ui.failed(false);
     }
     const uint32_t press = pad.pressed(now);
     if (!press && ui.still()) {  // the picture that is up is still right

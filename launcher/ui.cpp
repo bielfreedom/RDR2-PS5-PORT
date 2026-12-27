@@ -143,10 +143,13 @@ void Launcher::show(const Report& r) {
   still_ = false;
 }
 
-void Launcher::failed() { failed_ = true, still_ = false; }
+void Launcher::failed(bool taken) { failed_ = true, taken_ = taken, still_ = false; }
 
 std::string Launcher::trouble() const {
-  if (failed_) return "The ELF loader didn't answer. Start it with your payload manager, then try again.";
+  if (failed_ && taken_)
+    return "The ELF loader is there, but RDR2 PS5 PORT didn't start. This version is for firmware up to 14.42. Restart the "
+           "ELF loader and try again, or look for a newer version.";
+  if (failed_) return "No ELF loader answers on port 9021. Start it with your payload manager, then try again.";
   if (!told_) return "";
   if (report_.title.empty()) return "Red Dead Redemption 2 isn't installed. This needs your own PS4 copy, updated to 1.32.";
   if (report_.version != "01.32") return "Your game is version " + report_.version + ". Update it to 1.32 first.";

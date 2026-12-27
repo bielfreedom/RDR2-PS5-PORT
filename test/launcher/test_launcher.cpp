@@ -193,16 +193,17 @@ static void pages(Fonts f) {
     run(ui, {kR1, kUp, kDown, kLeft, kRight, kCircle}, 240);
     CHECK(ui.still() && !ui.leaving());
   }
-  for (const char* wrong : {"title", "version", "loader"}) {
+  for (const char* wrong : {"title", "version", "loader", "answer"}) {
+    const bool retry = *wrong == 'l' || *wrong == 'a';
     Launcher ui(f, t);
     Report w = r;
     if (*wrong == 't') w.title.clear();
     if (*wrong == 'v') w.version = "01.00";
-    if (*wrong == 'l') ui.failed();
+    if (retry) ui.failed(*wrong == 'a');
     else ui.show(w);
     run(ui, {kCross});
     CHECK(!ui.leaving());
-    CHECK(ui.again() == (*wrong == 'l') && !ui.again());
+    CHECK(ui.again() == retry && !ui.again());
     run(ui, {kCross, kOptions});
     CHECK(!ui.leaving());
   }
@@ -250,13 +251,13 @@ static void asking() {
   answer += std::string(200000, 'l') + '\0';
   CHECK(loader(answer, false, r, seen) == Asking::kDone && r.settings == "fps=60\n" && r.log.size() == 200000);
   CHECK(seen.tell_port && !seen.play && !seen.settings[0]);
-  CHECK(loader(answer.substr(0, 5000), false, r, seen) == Asking::kFailed);  // cut off
-  CHECK(loader("", true, r, seen) == Asking::kFailed);                       // never answers
+  CHECK(loader(answer.substr(0, 5000), false, r, seen) == Asking::kNoAnswer);  // cut off
+  CHECK(loader("", true, r, seen) == Asking::kNoAnswer);                       // took it, never answers
   Asking nobody;
   std::vector<unsigned char> elf(8000);
   handoff h = {};
   std::memcpy(h.mark, HANDOFF_MARK, sizeof(HANDOFF_MARK)), std::memcpy(&elf[0], &h, sizeof(h));
-  CHECK(nobody.ask(elf, 1) == Asking::kFailed && nobody.step(0, r) == Asking::kFailed);  // no loader
+  CHECK(nobody.ask(elf, 1) == Asking::kNoLoader && nobody.step(0, r) == Asking::kNoLoader);  // no loader
 }
 
 // BC7 mode 6 read back as the PS5's GPU does

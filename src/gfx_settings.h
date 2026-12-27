@@ -18,6 +18,10 @@
  *          room.h finds room for. A PS5 draws the full 4K picture with it in 23 to 27 of the 33 ms it has
  * KEEP     the preset leaves the game's own value
  *
+ * ambientLightingQuality stops at 1, which the game picks on every PS4. Above that it keeps the shade around
+ * buildings in a 64-bit buffer (0x15b58ba) that no PS4 ever used. That is the likely cause of the dark boxes on
+ * the ground that 1.0.0 and 1.1.0 drew, with light in one of every four pixels: stripes, with the checkerboard.
+ *
  * A preset only ever raises a setting. The game picks its own values for the console and the TV first,
  * and on a PS5 some of those are higher than ours. A value of the player's own is used as it is.
  *
@@ -36,7 +40,7 @@
     GFX(textureQuality,                      0x180, L, 0, 3, KEEP, KEEP) \
     GFX(particleQuality,                     0x184, L, 0, 3, 2, 3) \
     GFX(lightingQuality,                     0x190, L, 0, 3, 2, 3) \
-    GFX(ambientLightingQuality,              0x194, L, 0, 3, 2, 3) \
+    GFX(ambientLightingQuality,              0x194, L, 0, 1, KEEP, KEEP) \
     GFX(anisotropicFiltering,                0x198, I, 0, 16, 16, 16) \
     GFX(taa,                                 0x19c, L, 0, 2, KEEP, KEEP) \
     GFX(shadowSoftShadows,                   0x0b0, L, 0, 3, 2, 3) \

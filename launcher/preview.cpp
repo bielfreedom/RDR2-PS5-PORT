@@ -86,8 +86,8 @@ int main(int argc, char** argv) {
     pictures.paint();
   }
   port::Launcher ui(f, pictures);
-  if (!std::strcmp(argv[2], "x")) {
-    ui.failed();
+  if (!std::strcmp(argv[2], "x") || !std::strcmp(argv[2], "xx")) {  // no loader, or a loader and no answer
+    ui.failed(argv[2][1] == 'x');
   } else if (std::strcmp(argv[2], "-")) {
     std::string got = argv[2];
     for (size_t at; (at = got.find("%0")) != std::string::npos;) got.replace(at, 2, 1, '\0');
